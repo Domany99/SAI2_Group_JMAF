@@ -88,6 +88,10 @@ html, body, .stApp, .stApp p, .stApp label, .stApp textarea, .stApp button {{
 }}
 .stApp {{ background: #ffffff; color: {NAVY}; }}
 header[data-testid="stHeader"] {{ display: none; }}
+/* Das st.markdown mit diesem CSS ist das erste Element der Seite. Es ist leer,
+   bekommt aber den Abstand von 16px zum nächsten Element. Ausgeblendet gilt das
+   CSS weiter, und der Header sitzt ganz oben. */
+[data-testid="stElementContainer"]:has(style) {{ display: none; }}
 :root {{ --pad: clamp(16px, 3.5vw, 56px); }}
 .block-container {{
   padding: 0 var(--pad) 64px !important; max-width: none !important; position: relative;
@@ -102,7 +106,7 @@ h1, h2, h3 {{ font-family: 'Space Grotesk', system-ui, sans-serif !important; co
 .mtg-logo {{ display: flex; align-items: center; gap: 6px; }}
 /* In der Übung führt ein Klick aufs Logo zur Übersicht. Der Streamlit-Knopf liegt
    unsichtbar über dem Logo im Header, sein Text bleibt für Screenreader lesbar. */
-.st-key-logo_home {{ position: absolute; top: 24px; left: calc(var(--pad) - 6px); z-index: 20; width: auto !important; }}
+.st-key-logo_home {{ position: absolute; top: 8px; left: calc(var(--pad) - 6px); z-index: 20; width: auto !important; }}
 .st-key-logo_home button {{
   width: 146px; min-height: 42px !important; height: 42px; padding: 0;
   background: transparent !important; border: 2px solid transparent !important; box-shadow: none !important;
