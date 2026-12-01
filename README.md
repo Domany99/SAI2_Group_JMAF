@@ -32,6 +32,11 @@ Ablauf: Vorwissen einstufen (Pflicht vor der ersten Übung), Übung wählen,
 Szenario lesen (Kursauftrag, KI-Chat, Code), die Fragen der Stufen 1 bis 3
 beantworten, Abschluss mit Fix und Prüfmuster.
 
+Nach der Einstufung führt ein Menübalken links zu drei Seiten: **Home**
+(Dashboard mit der Tagesaufgabe und einem Wochenkalender), **Aufgaben** (alle
+Übungskarten mit Status) und **Learning Journey** (gesammelte Prüfmuster,
+Serie und Verlauf als Beispieldaten).
+
 Zwei Modi über die Variable `MODE` (in `.env` oder als Umgebungsvariable):
 
 - **`MODE=llm` (Standard):** Die Frage jeder Stufe formuliert der Tutor
@@ -177,6 +182,27 @@ finalen Hints kommen von der Fachperson (Gold Standard).
   Ursache für G2 und G3 in Probelauf 9). Ältere Prompt-Versionen bekommen das
   Feld nicht, `core/grader.py` setzt es nur ein, wenn die Vorlage den
   Platzhalter hat. Nicht im Tutor-Kontext, nicht in der UI.
+- **Menübalken und Dashboard (Issue #43):** Nach der Einstufung zeigt die
+  App links einen Menübalken mit Home, Aufgaben und Learning Journey. Start
+  ist Home. Home zeigt nur die Tagesaufgabe (die erste nicht erledigte Übung
+  nach `order`) und daneben einen Wochenkalender, sonst nichts, damit das
+  Dashboard nicht überladen ist. Der Kalender zeigt
+  Mo bis So als Plan mit einer Übung pro Tag: erledigte Übungen am Tag ihres
+  Abschlusses (Datum nur in der Sitzung, Europe/Zurich), heute die
+  Tagesaufgabe, danach die offenen Übungen in `order`. Ist heute schon eine
+  Übung erledigt, meldet Home das und bietet die nächste nur zum Vorziehen an. Ohne Namen in der
+  Begrüssung, weil die App keine Namen erfasst. Eine Übung, die man über das Menü
+  oder das Logo verlässt, führt zurück auf die Seite, von der aus sie
+  geöffnet wurde; ihr Stand bleibt gemerkt. Der Menübalken lässt sich nicht zuklappen, weil der
+  Streamlit-Kopf mit dem Knopf zum Wiederaufklappen ausgeblendet ist.
+- **Learning Journey (Issue #43, bewusste Limitation):** Serie und «Lücken
+  selbst gefunden» sind Beispieldaten (Konstanten in `app/main.py`, als
+  BEISPIEL markiert). Die App speichert nichts über die Browser-Sitzung hinaus
+  (development.md), also gibt es keine echte Serie. Die Prüfmuster kommen aus
+  `close.pruefmuster` der Übungen und werden erst nach der Übung
+  freigeschaltet, weil sie die Lücke verraten. Die Themen für den Filter
+  stehen in `TOPICS` in `app/main.py`, weil die Übungsdateien kein Themenfeld
+  haben; neue Übungen erscheinen unter „Weitere“.
 - **Ordner:** `eval/results/` ist angelegt, obwohl es im Layout fehlt.
 - **LLM-Anbindung vorgezogen:** `core/llm.py` und `core/config.py` entstehen
   vor Schritt 2 der "Order of work" (UI ohne LLM). Tutor, Grader und Prompts

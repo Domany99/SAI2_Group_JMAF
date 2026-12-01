@@ -21,11 +21,18 @@ einen `hook` hat. Standard ist HOOK=none.
 Das Aussehen folgt dem Low-Fi-Prototyp "Mind the Gap" (Navy, Gelb,
 Warnstreifen). Die Styles stehen in `CSS` unten, das Theme in
 `.streamlit/config.toml`.
+
+Nach der Einstufung führt ein Menübalken links zu drei Seiten (Issue #43):
+Home (Dashboard mit Tagesaufgabe und Wochenkalender), Aufgaben (alle Übungskarten) und
+Learning Journey (Prüfmuster und Verlauf). Die Learning Journey zeigt
+bewusst Beispieldaten für Serie und Verlauf, das ist eine Limitation des
+Prototyps (README, Entscheid "Learning Journey").
 """
 
 from __future__ import annotations
 
 import copy
+import datetime as dt
 import html
 import os
 import random
@@ -294,10 +301,133 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .stButton button:hover, .stFormSubmitButton button:hover {{ border-color: {NAVY}; color: {NAVY}; filter: brightness(0.97); }}
 .stTextArea textarea {{ border: 2px solid {NAVY} !important; border-radius: 12px; font-size: 16px; }}
 [data-testid="stForm"] {{ border: none; padding: 0; }}
+
+/* Menübalken links (Issue #43). Der Kopf von Streamlit ist ausgeblendet, damit
+   fehlt auch der Knopf zum Wiederaufklappen. Darum lässt sich der Balken nicht
+   zuklappen. */
+section[data-testid="stSidebar"] {{ background: {NAVY}; min-width: 240px !important; max-width: 240px !important; }}
+section[data-testid="stSidebar"] > div {{ background: {NAVY}; }}
+[data-testid="stSidebarCollapseButton"], [data-testid="stSidebarHeader"] {{ display: none !important; }}
+section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] div {{ color: #e5e9ef; }}
+.mtg-side-logo {{ display: flex; align-items: center; gap: 6px; padding-top: 8px; }}
+.mtg-side-logo b {{ font-family: 'Space Grotesk', sans-serif; font-size: 18px; color: #ffffff; }}
+.mtg-side-logo span {{
+  font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px;
+  background: {YELLOW}; color: {NAVY} !important; padding: 2px 7px; border-radius: 5px;
+}}
+.mtg-side-stripe {{ height: 6px; width: 100%; border-radius: 3px; margin: 12px 0 20px;
+  background: repeating-linear-gradient(135deg, {YELLOW} 0 10px, {NAVY} 10px 20px); }}
+section[data-testid="stSidebar"] [class*="st-key-nav_"] button {{
+  justify-content: flex-start; min-height: 42px; padding: 6px 12px; border: none !important;
+  background: transparent !important; box-shadow: none !important; color: #c9d1dc !important; font-weight: 600;
+}}
+section[data-testid="stSidebar"] [class*="st-key-nav_"] button p {{ color: inherit !important; text-align: left; }}
+/* Streamlit zentriert Icon und Text in einem inneren Container, darum auch dort links. */
+section[data-testid="stSidebar"] [class*="st-key-nav_"] button > div,
+section[data-testid="stSidebar"] [class*="st-key-nav_"] button [data-testid="stMarkdownContainer"] {{
+  justify-content: flex-start !important; text-align: left; width: 100%;
+}}
+section[data-testid="stSidebar"] [class*="st-key-nav_"] button:hover {{ background: {PANEL} !important; color: #ffffff !important; }}
+section[data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"],
+section[data-testid="stSidebar"] [class*="st-key-nav_"] button[data-testid="stBaseButton-primary"] {{
+  background: #1c2d45 !important; color: {YELLOW} !important;
+}}
+section[data-testid="stSidebar"] [class*="st-key-nav_"] button:focus-visible {{ outline: 3px solid {YELLOW}; outline-offset: 1px; }}
+.st-key-side_level {{ margin-top: 32px; padding: 14px; border-radius: 12px; background: {PANEL}; }}
+.st-key-side_level button {{
+  min-height: 36px !important; background: transparent !important; color: #ffffff !important;
+  border: 1px solid #3b4d66 !important; box-shadow: none !important; font-size: 14px;
+}}
+.st-key-side_level button p {{ color: #ffffff !important; }}
+
+/* Seitenkopf der Menü-Seiten */
+.mtg-path {{ font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #6b7280; margin-top: 28px; }}
+.mtg-page h1 {{ font-size: clamp(30px, 3.2vw, 44px) !important; line-height: 1.1; margin: 8px 0 6px; padding: 0 !important; }}
+.mtg-page p {{ font-size: 16px; line-height: 1.5; color: #4b5563; max-width: 760px; margin: 0 0 20px; }}
+
+/* Home: Tagesaufgabe im Fokus, rechts der Wochenkalender */
+.st-key-today {{ background: {NAVY}; border-radius: 18px; padding: clamp(20px, 2.6vw, 32px); }}
+.st-key-today p, .st-key-today span, .st-key-today div {{ color: #e5e9ef; }}
+/* Der helle Text oben gilt sonst auch im gelben Knopf, das gibt zu wenig Kontrast. */
+.st-key-today .stButton button, .st-key-today .stButton button p {{ color: {NAVY} !important; }}
+.st-key-today h2 {{ color: #ffffff !important; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; margin: 14px 0 10px; }}
+.mtg-chips {{ display: flex; flex-wrap: wrap; gap: 8px; }}
+.mtg-chip {{
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  padding: 3px 8px; border-radius: 6px; border: 1px solid #c9d1dc; color: #ffffff !important;
+}}
+.mtg-chip.yellow {{ background: {YELLOW}; border-color: {YELLOW}; color: {NAVY} !important; }}
+/* Wochenkalender auf Home: ein Tag pro Zeile, damit er in die schmale Spalte passt */
+.mtg-cal {{ padding: 16px 18px; border-radius: 16px; border: 2px solid {NAVY}; margin-bottom: 14px; }}
+.mtg-cal .row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }}
+.mtg-cal strong {{ font-family: 'Space Grotesk', sans-serif; font-size: 17px; }}
+.mtg-cal .count {{ font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4b5563; }}
+.mtg-cal ol {{ list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }}
+.mtg-cal li {{
+  display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: 10px; border: 1px dashed #b3bbc6; font-size: 14px; line-height: 1.3;
+}}
+.mtg-cal li .day {{ font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #4b5563; }}
+.mtg-cal li .what {{ display: flex; flex-direction: column; gap: 2px; min-width: 0; color: {NAVY}; }}
+.mtg-cal li .what span {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+.mtg-cal li .none {{ color: #9ca3af; }}
+.mtg-cal li.past {{ border: 1px solid #e5e7eb; }}
+.mtg-cal li.past .day {{ color: #9ca3af; }}
+.mtg-cal li.done {{ border: 1px solid {NAVY}; background: #f3f4f6; }}
+.mtg-cal li.today {{ border: 2px solid {NAVY}; background: #fff6cc; box-shadow: 3px 3px 0 {NAVY}; font-weight: 600; }}
+.mtg-cal li.today .day {{ color: {NAVY}; }}
+.mtg-cal .tag {{
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px;
+  background: {NAVY}; color: {YELLOW};
+}}
+.mtg-cal small {{ display: block; margin-top: 10px; color: #4b5563; font-size: 13px; }}
+
+/* Learning Journey */
+.mtg-sample {{
+  display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.05em; padding: 2px 7px; border-radius: 5px; border: 1px dashed #b45309; color: #b45309;
+}}
+.mtg-stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }}
+.mtg-stats > div {{ padding: 16px 18px; border-radius: 14px; border: 2px solid {NAVY}; }}
+.mtg-stats .head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
+.mtg-stats strong {{ font-family: 'Space Grotesk', sans-serif; font-size: 16px; }}
+.mtg-days {{ display: flex; gap: 6px; margin-top: 12px; }}
+.mtg-days i {{ width: 22px; height: 22px; border-radius: 5px; background: #e5e7eb; display: inline-block; }}
+.mtg-days i.on {{ background: {YELLOW}; border: 2px solid {NAVY}; box-sizing: border-box; }}
+.mtg-bars {{ margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }}
+.mtg-bars div {{ display: grid; grid-template-columns: 60px 1fr 24px; align-items: center; gap: 8px; margin-top: 6px; }}
+.mtg-bars span.bar {{ height: 10px; border-radius: 5px; background: #e5e7eb; overflow: hidden; display: block; }}
+.mtg-bars span.bar span {{ display: block; height: 100%; background: {YELLOW}; border-right: 2px solid {NAVY}; }}
+.st-key-journey_topic [role="radiogroup"] {{ flex-wrap: wrap; gap: 8px; }}
+.st-key-journey_topic [role="radiogroup"] > label {{
+  padding: 5px 14px; border: 2px solid {NAVY}; border-radius: 999px; margin: 0;
+}}
+.st-key-journey_topic [role="radiogroup"] > label > div:first-child {{ display: none; }}
+.st-key-journey_topic [role="radiogroup"] > label:has(input:checked) {{ background: {NAVY}; }}
+.st-key-journey_topic [role="radiogroup"] > label:has(input:checked) p {{ color: {YELLOW} !important; }}
+[data-testid="stHorizontalBlock"]:has([class*="st-key-jcard_"]) {{ flex-wrap: wrap; row-gap: 16px; }}
+[data-testid="stHorizontalBlock"]:has([class*="st-key-jcard_"]) > [data-testid="stColumn"] {{
+  flex: 1 1 260px !important; min-width: min(260px, 100%) !important;
+}}
+[class*="st-key-jcard_"] {{
+  border: 2px dashed #b3bbc6; border-radius: 16px; padding: 18px 20px; background: #ffffff; min-height: 190px;
+}}
+[class*="st-key-jcard_"]:has(.mtg-jcard-on) {{
+  border: 2px solid {NAVY}; box-shadow: 4px 4px 0 {YELLOW}; padding-top: 0; overflow: hidden;
+}}
+.mtg-jcard-on .stripe {{ height: 8px; margin: 0 -20px 14px; background: repeating-linear-gradient(135deg, {YELLOW} 0 12px, {NAVY} 12px 24px); }}
+.mtg-jcard-top {{ display: flex; justify-content: space-between; gap: 8px; }}
+.mtg-jcard-top .saved {{ font-size: 12px; font-weight: 700; color: #15803d; }}
+.mtg-jcard-q {{ font-family: 'Space Grotesk', sans-serif; font-size: 17px; line-height: 1.35; font-weight: 700; color: {NAVY}; margin: 10px 0 8px; }}
+.mtg-jcard-locked {{ font-family: 'Space Grotesk', sans-serif; font-size: 17px; line-height: 1.35; font-weight: 700; color: #4b5563; margin: 10px 0 8px; }}
+[class*="st-key-jcard_"] small {{ color: #4b5563; font-size: 13px; line-height: 1.4; display: block; }}
 </style>
 """
 
-st.set_page_config(page_title="Mind the Gap · Security-Tutor", page_icon="🛡️", layout="wide")
+st.set_page_config(
+    page_title="Mind the Gap · Security-Tutor", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded"
+)
 
 
 @st.cache_resource
@@ -361,6 +491,24 @@ def save_current_run() -> None:
     if exercise_id is None:
         return
     saved_runs()[exercise_id] = {key: copy.deepcopy(st.session_state.get(key)) for key in EXERCISE_KEYS}
+    # Tag des Abschlusses für den Wochenkalender auf Home. Wird eine Übung neu
+    # gestartet, zählt sie nicht mehr als erledigt.
+    if run_status(exercise_id) == STATUS_DONE:
+        done_dates().setdefault(exercise_id, today_local())
+    else:
+        done_dates().pop(exercise_id, None)
+
+
+def today_local() -> dt.date:
+    """Heutiges Datum in Europe/Zurich, wie in den Logs."""
+    return turn_log.now().date()
+
+
+def done_dates() -> dict[str, dt.date]:
+    """Abschlussdatum pro erledigter Übung, nur in der Browser-Sitzung."""
+    if "done_dates" not in st.session_state:
+        st.session_state.done_dates = {}
+    return st.session_state.done_dates
 
 
 def run_status(exercise_id: str) -> str:
@@ -393,9 +541,30 @@ def resume(exercise_id: str) -> None:
 
 
 def back_to_selection() -> None:
+    """Verlässt die Übung. Zurück geht es auf die Menü-Seite, von der man kam."""
     save_current_run()
     for key in EXERCISE_KEYS:
         st.session_state.pop(key, None)
+
+
+# Menübalken (Issue #43). Die gewählte Seite steht in der Sitzung, Start ist Home.
+PAGE_HOME, PAGE_TASKS, PAGE_JOURNEY = "home", "tasks", "journey"
+PAGES = (
+    (PAGE_HOME, "Home", ":material/home:"),
+    (PAGE_TASKS, "Aufgaben", ":material/terminal:"),
+    (PAGE_JOURNEY, "Learning Journey", ":material/route:"),
+)
+
+
+def current_page() -> str:
+    return st.session_state.get("page", PAGE_HOME)
+
+
+def go_to(page: str) -> None:
+    """Menü-Klick. In einer Übung wird ihr Stand gemerkt, wie beim Verlassen."""
+    if "exercise_id" in st.session_state:
+        back_to_selection()
+    st.session_state.page = page
 
 
 def submit_answer() -> None:
@@ -625,11 +794,275 @@ def status_chip(exercise_id: str, status: str) -> str:
     return '<span class="mtg-status open">Offen</span>'
 
 
+def show_sidebar() -> None:
+    """Menübalken links: Logo, drei Seiten, unten das Vorwissen."""
+    page = current_page() if "exercise_id" not in st.session_state else None
+    with st.sidebar:
+        st.markdown(
+            '<div class="mtg-side-logo" role="img" aria-label="Mind the Gap"><b>mind the</b><span>gap_</span></div>'
+            '<div class="mtg-side-stripe" aria-hidden="true"></div>',
+            unsafe_allow_html=True,
+        )
+        for key, label, icon in PAGES:
+            st.button(
+                label,
+                key=f"nav_{key}",
+                icon=icon,
+                type="primary" if key == page else "secondary",
+                on_click=go_to,
+                args=(key,),
+                use_container_width=True,
+            )
+        with st.container(key="side_level"):
+            level = st.session_state.level
+            st.markdown(
+                f'<span class="mtg-label" style="color:#c9d1dc">Vorwissen</span><br>'
+                f'<span class="mtg-level-chip">{esc(LEVELS[level].number)}</span> '
+                f'<span style="font-weight:600">{esc(LEVELS[level].title)}</span>',
+                unsafe_allow_html=True,
+            )
+            st.button("Einstufung ändern", on_click=change_level, key="change_level", use_container_width=True)
+
+
+def show_page_head(path: str, title: str, subtitle: str) -> None:
+    """Kopf der Menü-Seiten: Pfad wie im Terminal, Titel, ein Satz."""
+    st.markdown(
+        f'<div class="mtg-page"><div class="mtg-path">~/{esc(path)}</div>'
+        f"<h1>{esc(title)}</h1><p>{esc(subtitle)}</p></div>",
+        unsafe_allow_html=True,
+    )
+
+
+def shorten(text: str, limit: int = 220) -> str:
+    """Kürzt Fliesstext an einer Wortgrenze, damit die Tagesaufgabe nicht überlädt."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0] + " …"
+
+
+def todays_exercise(exercises: dict[str, Exercise]) -> str | None:
+    """Tagesaufgabe: die erste Übung (nach `order`), die noch nicht erledigt ist."""
+    return next((exercise_id for exercise_id in exercises if run_status(exercise_id) != STATUS_DONE), None)
+
+
+START_LABELS = {STATUS_OPEN: "Übung starten →", STATUS_STARTED: "Weitermachen →", STATUS_DONE: "Ergebnis ansehen"}
+
+
+WEEKDAYS = ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+
+
+def week_plan(exercises: dict[str, Exercise], today: dt.date) -> tuple[list[tuple[dt.date, list[str]]], int]:
+    """Plan der laufenden Woche (Mo bis So), eine Übung pro Tag.
+
+    Erledigte Übungen stehen am Tag ihres Abschlusses. Ist heute noch nichts
+    erledigt, ist heute die Tagesaufgabe dran, sonst geht es morgen weiter. Die
+    übrigen offenen Übungen folgen in `order` auf die nächsten Tage. Zurück
+    kommt die Liste der Tage und wie viele Übungen nicht mehr in die Woche passen.
+    """
+    dates = done_dates()
+    queue = [exercise_id for exercise_id in exercises if run_status(exercise_id) != STATUS_DONE]
+    done_today = any(day == today for day in dates.values())
+    monday = today - dt.timedelta(days=today.weekday())
+    days = []
+    for offset in range(7):
+        day = monday + dt.timedelta(days=offset)
+        ids = [exercise_id for exercise_id in exercises if dates.get(exercise_id) == day]
+        if queue and (day > today or (day == today and not done_today)):
+            ids.append(queue.pop(0))
+        days.append((day, ids))
+    return days, len(queue)
+
+
+def show_week(exercises: dict[str, Exercise], today: dt.date) -> None:
+    """Wochenkalender auf Home: was erledigt ist, was heute und danach dran ist."""
+    days, overflow = week_plan(exercises, today)
+    numbers = {exercise_id: number for number, exercise_id in enumerate(exercises, start=1)}
+    rows = []
+    for day, ids in days:
+        label = f"{WEEKDAYS[day.weekday()]} {day:%d.%m.}"
+        if not ids:
+            css = "past" if day < today else ("today" if day == today else "")
+            entry = '<span class="none">–</span>'
+        else:
+            entries = []
+            for exercise_id in ids:
+                done = run_status(exercise_id) == STATUS_DONE
+                mark = "✓ " if done else ""
+                entries.append(f"<span>{mark}{numbers[exercise_id]:02d} · {esc(exercises[exercise_id].title)}</span>")
+            entry = "".join(entries)
+            if day == today:
+                css = "today"
+            elif all(run_status(exercise_id) == STATUS_DONE for exercise_id in ids):
+                css = "done"
+            else:
+                css = "planned" if day > today else "past"
+        tag = '<b class="tag">HEUTE</b>' if day == today else ""
+        rows.append(f'<li class="{css}"><span class="day">{label}</span><span class="what">{entry}</span>{tag}</li>')
+    note = f"<small>Danach: {overflow} weitere Übung{'en' if overflow != 1 else ''}.</small>" if overflow else ""
+    st.markdown(
+        f"""
+        <div class="mtg-cal">
+          <div class="row"><strong>Deine Woche</strong><span class="count">KW {today.isocalendar()[1]}</span></div>
+          <ol aria-label="Wochenplan, eine Übung pro Tag">{"".join(rows)}</ol>
+          {note}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def show_home(exercises: dict[str, Exercise]) -> None:
+    """Dashboard: Fokus auf die Tagesaufgabe, daneben der Wochenkalender."""
+    today = todays_exercise(exercises)
+    statuses = {exercise_id: run_status(exercise_id) for exercise_id in exercises}
+    date = today_local()
+    # Pro Tag eine Übung: Ist heute schon eine erledigt, zeigt Home das an und
+    # bietet die nächste nur noch zum Vorziehen an.
+    done_today = any(day == date for day in done_dates().values())
+    finished_for_today = done_today and today is not None and statuses[today] == STATUS_OPEN
+
+    if today is None:
+        subtitle = "Alle Übungen sind erledigt. Deine Prüfmuster findest du in der Learning Journey."
+    elif finished_for_today:
+        subtitle = f"Deine Übung für heute ist erledigt. Morgen: {exercises[today].title}."
+    else:
+        subtitle = f"Eine KI-Entscheidung pro Tag. Heute: {exercises[today].title}."
+    show_page_head("home", "Grüezi!", subtitle)
+
+    left, right = st.columns([3, 2], gap="medium")
+    with left:
+        with st.container(key="today"):
+            if today is None:
+                st.markdown(
+                    '<div class="mtg-chips"><span class="mtg-chip yellow">ALLES ERLEDIGT</span></div>'
+                    "<h2>Du hast alle Übungen abgeschlossen.</h2>"
+                    "<p>Wiederhole eine Übung unter Aufgaben oder schau dir deine Prüfmuster an.</p>",
+                    unsafe_allow_html=True,
+                )
+                st.button("Zur Learning Journey →", type="primary", key="today_journey", on_click=go_to, args=(PAGE_JOURNEY,))
+            elif finished_for_today:
+                number = list(exercises).index(today) + 1
+                st.markdown(
+                    '<div class="mtg-chips"><span class="mtg-chip yellow">✓ TAGESAUFGABE ERLEDIGT</span></div>'
+                    "<h2>Gut gemacht, für heute bist du fertig.</h2>"
+                    f'<p style="font-size:16px;line-height:1.55;margin-bottom:18px">Morgen ist Übung {number:02d} dran: '
+                    f"{esc(exercises[today].title)}. Du kannst sie auch jetzt schon machen.</p>",
+                    unsafe_allow_html=True,
+                )
+                st.button("Nächste Übung vorziehen →", type="primary", key=f"today_{today}", on_click=resume, args=(today,))
+            else:
+                exercise = exercises[today]
+                number = list(exercises).index(today) + 1
+                status = statuses[today]
+                chips = '<span class="mtg-chip yellow">HEUTE</span>' f'<span class="mtg-chip">ÜBUNG {number:02d}</span>'
+                if status == STATUS_STARTED:
+                    chips += f'<span class="mtg-chip">ANGEFANGEN · {esc(run_position(today)).upper()}</span>'
+                st.markdown(
+                    f'<div class="mtg-chips">{chips}</div>'
+                    f"<h2>{esc(exercise.title)}</h2>"
+                    f'<p style="font-size:16px;line-height:1.55;margin-bottom:18px">{esc(shorten(exercise.scenario.requirement))}</p>',
+                    unsafe_allow_html=True,
+                )
+                st.button(START_LABELS[status], type="primary", key=f"today_{today}", on_click=resume, args=(today,))
+                st.markdown(
+                    '<p style="color:#c9d1dc;font-size:14px;margin-top:10px">Fragen statt Antworten. '
+                    "Die Lösung kommt spätestens nach Stufe 3.</p>",
+                    unsafe_allow_html=True,
+                )
+    with right:
+        show_week(exercises, date)
+        st.button("Zur Learning Journey →", key="home_journey", on_click=go_to, args=(PAGE_JOURNEY,), use_container_width=True)
+
+
+# Themen für den Filter der Learning Journey. Die Übungsdateien haben (noch) kein
+# Themenfeld, darum steht die Zuordnung hier. Neue Übungen landen unter "Weitere".
+TOPICS = {
+    "api-key-frontend": "Secrets",
+    "strapi-auth-false": "Zugriffsrechte",
+    "xss-projektsuche": "XSS",
+    "kommentare-bereinigt": "XSS",
+}
+TOPIC_ALL, TOPIC_OTHER = "Alle", "Weitere"
+
+# Beispieldaten für Serie und Verlauf (Issue #43: bewusste Limitation). Die App
+# speichert nichts über die Browser-Sitzung hinaus, also gibt es keine echte Serie.
+# Die Werte sind erfunden, aber plausibel für vier Übungen.
+SAMPLE_STREAK_DAYS = 5  # von 7 Tagen dieser Woche
+SAMPLE_FOUND_PER_STAGE = {1: 2, 2: 1, 3: 1}  # Lücken selbst gefunden, nach Stufe
+
+
+def topic_of(exercise_id: str) -> str:
+    return TOPICS.get(exercise_id, TOPIC_OTHER)
+
+
+def show_journey(exercises: dict[str, Exercise]) -> None:
+    """Learning Journey: Prüfmuster pro Übung, dazu Serie und Verlauf als Beispieldaten."""
+    show_page_head(
+        "learning-journey",
+        "Deine Learning Journey",
+        "Fragen, die du bei jedem KI-Code stellen kannst, in deinen Projekten und später im Job. "
+        "Pro Übung ein Prüfmuster.",
+    )
+    days = "".join(f'<i class="{"on" if n < SAMPLE_STREAK_DAYS else ""}"></i>' for n in range(7))
+    most = max(SAMPLE_FOUND_PER_STAGE.values())
+    bars = "".join(
+        f'<div><span>Stufe {stage}</span><span class="bar"><span style="width:{100 * count // most}%"></span></span>'
+        f"<span>{count}</span></div>"
+        for stage, count in SAMPLE_FOUND_PER_STAGE.items()
+    )
+    st.markdown(
+        f"""
+        <div class="mtg-stats">
+          <div><div class="head"><strong>{SAMPLE_STREAK_DAYS}-Tage-Serie</strong><span class="mtg-sample">BEISPIEL</span></div>
+            <div class="mtg-days" aria-label="{SAMPLE_STREAK_DAYS} von 7 Tagen diese Woche">{days}</div></div>
+          <div><div class="head"><strong>Lücken selbst gefunden</strong><span class="mtg-sample">BEISPIEL</span></div>
+            <div class="mtg-bars">{bars}</div></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "Serie und «Lücken selbst gefunden» sind Beispieldaten. Der Prototyp speichert deinen Verlauf "
+        "nicht über die Sitzung hinaus."
+    )
+
+    topics = [TOPIC_ALL] + sorted({topic_of(exercise_id) for exercise_id in exercises})
+    chosen = st.radio(
+        "Thema", topics, horizontal=True, key="journey_topic", label_visibility="collapsed"
+    ) or TOPIC_ALL
+    shown = [
+        (number, exercise_id, exercise)
+        for number, (exercise_id, exercise) in enumerate(exercises.items(), start=1)
+        if chosen == TOPIC_ALL or topic_of(exercise_id) == chosen
+    ]
+    columns = st.columns(3, gap="medium")
+    for index, (number, exercise_id, exercise) in enumerate(shown):
+        with columns[index % len(columns)]:
+            with st.container(key=f"jcard_{exercise_id}"):
+                label = f"#{number:02d} · {topic_of(exercise_id).upper()}"
+                if run_status(exercise_id) == STATUS_DONE:
+                    st.markdown(
+                        '<div class="mtg-jcard-on"><div class="stripe" aria-hidden="true"></div>'
+                        f'<div class="mtg-jcard-top"><span class="mtg-label">{esc(label)}</span>'
+                        '<span class="saved">Gespeichert</span></div>'
+                        f'<div class="mtg-jcard-q">{esc(exercise.close.pruefmuster)}</div>'
+                        f"<small>Aus: {esc(exercise.title)}</small></div>",
+                        unsafe_allow_html=True,
+                    )
+                    st.button("Nochmals üben →", key=f"journey_{exercise_id}", on_click=begin, args=(exercise_id,))
+                else:
+                    # Das Prüfmuster verrät die Lücke, darum erst nach der Übung.
+                    st.markdown(
+                        f'<span class="mtg-label">{esc(label)}</span>'
+                        f'<div class="mtg-jcard-locked">Wird mit Übung {number:02d} freigeschaltet</div>'
+                        f"<small>{esc(exercise.title)}</small>",
+                        unsafe_allow_html=True,
+                    )
+
+
 def show_selection(exercises: dict[str, Exercise]) -> None:
-    level = st.session_state.level
-    show_header(f"SECURITY-TUTOR · VORWISSEN: {LEVELS[level].title.upper()}")
-    _, right = st.columns([5, 1])
-    right.button("Einstufung ändern", on_click=change_level, key="change_level", use_container_width=True)
+    st.markdown('<div class="mtg-path">~/aufgaben</div>', unsafe_allow_html=True)
     st.markdown(
         f"""
         <div class="mtg-hero">
@@ -956,8 +1389,16 @@ def main() -> None:
         show_welcome()
         return
 
+    show_sidebar()
+
     if "exercise_id" not in st.session_state:
-        show_selection(exercises)
+        page = current_page()
+        if page == PAGE_TASKS:
+            show_selection(exercises)
+        elif page == PAGE_JOURNEY:
+            show_journey(exercises)
+        else:
+            show_home(exercises)
         return
 
     exercise = exercises[st.session_state.exercise_id]
