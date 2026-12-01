@@ -421,19 +421,20 @@ def test_daily_task_moves_on_after_exercise_is_done(monkeypatch: pytest.MonkeyPa
     assert at.button(key="today_strapi-auth-false").label == "Nächste Übung vorziehen →"
 
 
-def test_home_week_calendar_plans_one_exercise_per_day(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+def test_home_tracker_shows_progress(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
     monkeypatch.setenv("MODE", "fixed")
     at = AppTest.from_file(str(APP), default_timeout=30)
     choose_level(at)
 
-    assert "Deine Woche" in text_of(at)
-    assert f"01 · {_EXERCISE_FILE.title}" in text_of(at)  # heute im Kalender
-    assert "✓ 01" not in text_of(at)
+    assert "Dein Tracker" in text_of(at)
+    assert "0/4" in text_of(at)
+    assert "✓" not in text_of(at)
 
     at.button(key=f"today_{EXERCISE}").click().run()
     finish_exercise(at)
     at.button(key="nav_home").click().run()
-    assert f"✓ 01 · {_EXERCISE_FILE.title}" in text_of(at)  # erledigt am heutigen Tag
+    assert "1/4" in text_of(at)
+    assert "morgen" in text_of(at)  # nächste Übung, weil heute schon eine erledigt ist
 
 
 def test_journey_shows_sample_data_and_locks_patterns(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:

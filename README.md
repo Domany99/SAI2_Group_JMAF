@@ -33,7 +33,7 @@ Szenario lesen (Kursauftrag, KI-Chat, Code), die Fragen der Stufen 1 bis 3
 beantworten, Abschluss mit Fix und Prüfmuster.
 
 Nach der Einstufung führt ein Menübalken links zu drei Seiten: **Home**
-(Dashboard mit der Tagesaufgabe und einem Wochenkalender), **Aufgaben** (alle
+(Dashboard mit der Tagesaufgabe und einem Tracker), **Aufgaben** (alle
 Übungskarten mit Status) und **Learning Journey** (gesammelte Prüfmuster,
 Serie und Verlauf als Beispieldaten).
 
@@ -185,12 +185,11 @@ finalen Hints kommen von der Fachperson (Gold Standard).
 - **Menübalken und Dashboard (Issue #43):** Nach der Einstufung zeigt die
   App links einen Menübalken mit Home, Aufgaben und Learning Journey. Start
   ist Home. Home zeigt nur die Tagesaufgabe (die erste nicht erledigte Übung
-  nach `order`) und daneben einen Wochenkalender, sonst nichts, damit das
-  Dashboard nicht überladen ist. Der Kalender zeigt
-  Mo bis So als Plan mit einer Übung pro Tag: erledigte Übungen am Tag ihres
-  Abschlusses (Datum nur in der Sitzung, Europe/Zurich), heute die
-  Tagesaufgabe, danach die offenen Übungen in `order`. Ist heute schon eine
-  Übung erledigt, meldet Home das und bietet die nächste nur zum Vorziehen an. Ohne Namen in der
+  nach `order`) und daneben einen Tracker, sonst nichts, damit das Dashboard
+  nicht überladen ist. Der Tracker zeigt alle Übungen als Schritte (erledigt,
+  heute dran, angefangen, offen) und wie viele erledigt sind. Pro Tag ist eine
+  Übung vorgesehen: Ist heute schon eine erledigt (Datum nur in der Sitzung,
+  Europe/Zurich), meldet Home das und bietet die nächste nur zum Vorziehen an. Ohne Namen in der
   Begrüssung, weil die App keine Namen erfasst. Eine Übung, die man über das Menü
   oder das Logo verlässt, führt zurück auf die Seite, von der aus sie
   geöffnet wurde; ihr Stand bleibt gemerkt. Der Menübalken lässt sich nicht zuklappen, weil der

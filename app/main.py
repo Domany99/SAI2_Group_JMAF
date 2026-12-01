@@ -23,7 +23,7 @@ Warnstreifen). Die Styles stehen in `CSS` unten, das Theme in
 `.streamlit/config.toml`.
 
 Nach der Einstufung führt ein Menübalken links zu drei Seiten (Issue #43):
-Home (Dashboard mit Tagesaufgabe und Wochenkalender), Aufgaben (alle Übungskarten) und
+Home (Dashboard mit Tagesaufgabe und Tracker), Aufgaben (alle Übungskarten) und
 Learning Journey (Prüfmuster und Verlauf). Die Learning Journey zeigt
 bewusst Beispieldaten für Serie und Verlauf, das ist eine Limitation des
 Prototyps (README, Entscheid "Learning Journey").
@@ -358,30 +358,41 @@ section[data-testid="stSidebar"] [class*="st-key-nav_"] button:focus-visible {{ 
   padding: 3px 8px; border-radius: 6px; border: 1px solid #c9d1dc; color: #ffffff !important;
 }}
 .mtg-chip.yellow {{ background: {YELLOW}; border-color: {YELLOW}; color: {NAVY} !important; }}
-/* Wochenkalender auf Home: ein Tag pro Zeile, damit er in die schmale Spalte passt */
-.mtg-cal {{ padding: 16px 18px; border-radius: 16px; border: 2px solid {NAVY}; margin-bottom: 14px; }}
-.mtg-cal .row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }}
-.mtg-cal strong {{ font-family: 'Space Grotesk', sans-serif; font-size: 17px; }}
-.mtg-cal .count {{ font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4b5563; }}
-.mtg-cal ol {{ list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }}
-.mtg-cal li {{
-  display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 10px;
-  padding: 7px 10px; border-radius: 10px; border: 1px dashed #b3bbc6; font-size: 14px; line-height: 1.3;
+/* Tracker auf Home: Übungen als Schritte auf einer Linie, darunter die Liste */
+.mtg-tracker {{ padding: 16px 18px; border-radius: 16px; border: 2px solid {NAVY}; margin-bottom: 14px; }}
+.mtg-tracker .row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }}
+.mtg-tracker strong {{ font-family: 'Space Grotesk', sans-serif; font-size: 17px; }}
+.mtg-tracker .count {{ font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4b5563; }}
+.mtg-tracker .steps {{
+  list-style: none; margin: 16px 0 14px; padding: 0; position: relative;
+  display: flex; justify-content: space-between;
 }}
-.mtg-cal li .day {{ font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #4b5563; }}
-.mtg-cal li .what {{ display: flex; flex-direction: column; gap: 2px; min-width: 0; color: {NAVY}; }}
-.mtg-cal li .what span {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-.mtg-cal li .none {{ color: #9ca3af; }}
-.mtg-cal li.past {{ border: 1px solid #e5e7eb; }}
-.mtg-cal li.past .day {{ color: #9ca3af; }}
-.mtg-cal li.done {{ border: 1px solid {NAVY}; background: #f3f4f6; }}
-.mtg-cal li.today {{ border: 2px solid {NAVY}; background: #fff6cc; box-shadow: 3px 3px 0 {NAVY}; font-weight: 600; }}
-.mtg-cal li.today .day {{ color: {NAVY}; }}
-.mtg-cal .tag {{
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 6px; border-radius: 5px;
-  background: {NAVY}; color: {YELLOW};
+.mtg-tracker .steps::before {{
+  content: ""; position: absolute; left: 14px; right: 14px; top: 13px; height: 2px; background: #c3c9d2;
 }}
-.mtg-cal small {{ display: block; margin-top: 10px; color: #4b5563; font-size: 13px; }}
+.mtg-tracker .steps li {{ position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }}
+.mtg-tracker .dot {{
+  width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px solid #b3bbc6; background: #ffffff;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: {NAVY};
+}}
+.mtg-tracker .steps small {{ font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #4b5563; }}
+.mtg-tracker li.done .dot {{ background: {NAVY}; border-color: {NAVY}; color: {YELLOW}; }}
+.mtg-tracker li.today .dot {{ background: {YELLOW}; border-color: {NAVY}; box-shadow: 2px 2px 0 {NAVY}; }}
+.mtg-tracker li.started .dot {{ background: #fff6cc; border-color: {NAVY}; }}
+.mtg-tracker .list {{ list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }}
+.mtg-tracker .list li {{
+  display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px;
+  padding: 5px 8px; border-radius: 8px; font-size: 14px; line-height: 1.3; color: #4b5563;
+}}
+.mtg-tracker .list li span {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+.mtg-tracker .list li b {{ text-align: center; font-size: 12px; }}
+.mtg-tracker .list li.done {{ color: {NAVY}; }}
+.mtg-tracker .list li.today {{ background: #fff6cc; color: {NAVY}; font-weight: 600; }}
+.mtg-tracker .list em {{
+  font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+  padding: 2px 6px; border-radius: 5px; background: {NAVY}; color: {YELLOW};
+}}
+.mtg-tracker .list li.started em {{ background: transparent; color: #4b5563; border: 1px solid #b3bbc6; }}
 
 /* Learning Journey */
 .mtg-sample {{
@@ -849,63 +860,33 @@ def todays_exercise(exercises: dict[str, Exercise]) -> str | None:
 START_LABELS = {STATUS_OPEN: "Übung starten →", STATUS_STARTED: "Weitermachen →", STATUS_DONE: "Ergebnis ansehen"}
 
 
-WEEKDAYS = ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
-
-
-def week_plan(exercises: dict[str, Exercise], today: dt.date) -> tuple[list[tuple[dt.date, list[str]]], int]:
-    """Plan der laufenden Woche (Mo bis So), eine Übung pro Tag.
-
-    Erledigte Übungen stehen am Tag ihres Abschlusses. Ist heute noch nichts
-    erledigt, ist heute die Tagesaufgabe dran, sonst geht es morgen weiter. Die
-    übrigen offenen Übungen folgen in `order` auf die nächsten Tage. Zurück
-    kommt die Liste der Tage und wie viele Übungen nicht mehr in die Woche passen.
-    """
-    dates = done_dates()
-    queue = [exercise_id for exercise_id in exercises if run_status(exercise_id) != STATUS_DONE]
-    done_today = any(day == today for day in dates.values())
-    monday = today - dt.timedelta(days=today.weekday())
-    days = []
-    for offset in range(7):
-        day = monday + dt.timedelta(days=offset)
-        ids = [exercise_id for exercise_id in exercises if dates.get(exercise_id) == day]
-        if queue and (day > today or (day == today and not done_today)):
-            ids.append(queue.pop(0))
-        days.append((day, ids))
-    return days, len(queue)
-
-
-def show_week(exercises: dict[str, Exercise], today: dt.date) -> None:
-    """Wochenkalender auf Home: was erledigt ist, was heute und danach dran ist."""
-    days, overflow = week_plan(exercises, today)
-    numbers = {exercise_id: number for number, exercise_id in enumerate(exercises, start=1)}
-    rows = []
-    for day, ids in days:
-        label = f"{WEEKDAYS[day.weekday()]} {day:%d.%m.}"
-        if not ids:
-            css = "past" if day < today else ("today" if day == today else "")
-            entry = '<span class="none">–</span>'
+def show_tracker(exercises: dict[str, Exercise], today: str | None, finished_for_today: bool) -> None:
+    """Tracker auf Home: alle Übungen als Schritte, erledigt, heute dran oder offen."""
+    statuses = {exercise_id: run_status(exercise_id) for exercise_id in exercises}
+    done = sum(status == STATUS_DONE for status in statuses.values())
+    steps, rows = [], []
+    for number, exercise_id in enumerate(exercises, start=1):
+        status = statuses[exercise_id]
+        if status == STATUS_DONE:
+            css, dot, note = "done", "✓", ""
+        elif exercise_id == today:
+            css, dot = "today", "●"
+            note = "morgen" if finished_for_today else "heute"
+        elif status == STATUS_STARTED:
+            css, dot, note = "started", "◐", "angefangen"
         else:
-            entries = []
-            for exercise_id in ids:
-                done = run_status(exercise_id) == STATUS_DONE
-                mark = "✓ " if done else ""
-                entries.append(f"<span>{mark}{numbers[exercise_id]:02d} · {esc(exercises[exercise_id].title)}</span>")
-            entry = "".join(entries)
-            if day == today:
-                css = "today"
-            elif all(run_status(exercise_id) == STATUS_DONE for exercise_id in ids):
-                css = "done"
-            else:
-                css = "planned" if day > today else "past"
-        tag = '<b class="tag">HEUTE</b>' if day == today else ""
-        rows.append(f'<li class="{css}"><span class="day">{label}</span><span class="what">{entry}</span>{tag}</li>')
-    note = f"<small>Danach: {overflow} weitere Übung{'en' if overflow != 1 else ''}.</small>" if overflow else ""
+            css, dot, note = "", "", ""
+        steps.append(f'<li class="{css}"><span class="dot">{dot}</span><small>{number:02d}</small></li>')
+        tag = f"<em>{note}</em>" if note else ""
+        rows.append(
+            f'<li class="{css}"><b>{dot or "○"}</b><span>{number:02d} · {esc(exercises[exercise_id].title)}</span>{tag}</li>'
+        )
     st.markdown(
         f"""
-        <div class="mtg-cal">
-          <div class="row"><strong>Deine Woche</strong><span class="count">KW {today.isocalendar()[1]}</span></div>
-          <ol aria-label="Wochenplan, eine Übung pro Tag">{"".join(rows)}</ol>
-          {note}
+        <div class="mtg-tracker">
+          <div class="row"><strong>Dein Tracker</strong><span class="count">{done}/{len(exercises)}</span></div>
+          <ol class="steps" aria-hidden="true">{"".join(steps)}</ol>
+          <ul class="list" aria-label="{done} von {len(exercises)} Übungen erledigt">{"".join(rows)}</ul>
         </div>
         """,
         unsafe_allow_html=True,
@@ -913,7 +894,7 @@ def show_week(exercises: dict[str, Exercise], today: dt.date) -> None:
 
 
 def show_home(exercises: dict[str, Exercise]) -> None:
-    """Dashboard: Fokus auf die Tagesaufgabe, daneben der Wochenkalender."""
+    """Dashboard: Fokus auf die Tagesaufgabe, daneben der Tracker."""
     today = todays_exercise(exercises)
     statuses = {exercise_id: run_status(exercise_id) for exercise_id in exercises}
     date = today_local()
@@ -971,7 +952,7 @@ def show_home(exercises: dict[str, Exercise]) -> None:
                     unsafe_allow_html=True,
                 )
     with right:
-        show_week(exercises, date)
+        show_tracker(exercises, today, finished_for_today)
         st.button("Zur Learning Journey →", key="home_journey", on_click=go_to, args=(PAGE_JOURNEY,), use_container_width=True)
 
 
