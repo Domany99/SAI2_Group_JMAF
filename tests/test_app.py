@@ -79,10 +79,16 @@ def text_of(at: AppTest) -> str:
     return "\n".join(m.value for m in at.markdown)
 
 
-def open_exercise(at: AppTest, exercise_id: str = EXERCISE) -> None:
+def choose_level(at: AppTest) -> None:
+    """Einstufung abschliessen. Danach steht die App auf Home."""
     at.run()
     at.radio(key="level_choice").set_value("basics").run()
     next(b for b in at.button if b.label.startswith("Weiter")).click().run()
+
+
+def open_exercise(at: AppTest, exercise_id: str = EXERCISE) -> None:
+    choose_level(at)
+    at.button(key="nav_tasks").click().run()  # über den Menübalken zu den Aufgaben
     at.button(key=f"start_{exercise_id}").click().run()
 
 
@@ -275,9 +281,8 @@ def back_home(at: AppTest) -> None:
 def test_cards_show_open_status_at_start(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
     monkeypatch.setenv("MODE", "fixed")
     at = AppTest.from_file(str(APP), default_timeout=30)
-    at.run()
-    at.radio(key="level_choice").set_value("basics").run()
-    next(b for b in at.button if b.label.startswith("Weiter")).click().run()
+    choose_level(at)
+    at.button(key="nav_tasks").click().run()
 
     assert "Offen" in text_of(at)
     assert "Angefangen" not in text_of(at)
@@ -336,3 +341,135 @@ def test_fix_phase_counts_as_started(monkeypatch: pytest.MonkeyPatch, log_dir: P
     assert "Angefangen · Beheben" in text_of(at)
     at.button(key=f"start_{EXERCISE}").click().run()
     assert at.text_area(key="fix_input")  # wieder in der Beheben-Phase
+
+
+# --- Menübalken, Home und Learning Journey (Issue #43) -----------------------
+
+PATTERN_1 = _EXERCISE_FILE.close.pruefmuster
+
+
+def finish_exercise(at: AppTest) -> None:
+    """MODE=fixed: Stufe 1 erkannt, eigener Fix, damit gilt die Übung als erledigt."""
+    answer(at)
+    at.button(key="verdict_recognized").click().run()
+    at.text_area(key="fix_input").input("Key auf den Server verschieben.")
+    at.button(key="FormSubmitter:fix_form-Vorschlag senden").click().run()
+
+
+def test_sidebar_has_three_pages(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    choose_level(at)
+
+    assert [b.label for b in at.sidebar.button if (b.key or "").startswith("nav_")] == [
+        "Home", "Aufgaben", "Learning Journey",
+    ]  # fmt: skip
+    assert at.sidebar.button(key="change_level")
+
+
+def test_welcome_has_no_menu(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    at.run()
+    assert not [b for b in at.button if (b.key or "").startswith("nav_")]
+
+
+def test_home_is_start_page_and_focuses_on_daily_task(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    choose_level(at)
+
+    assert "Grüezi!" in text_of(at)
+    assert _EXERCISE_FILE.title in text_of(at)
+    assert not [b for b in at.button if (b.key or "").startswith("start_")]  # keine Übungskarten auf Home
+    today = at.button(key=f"today_{EXERCISE}")
+    assert today.label == "Übung starten →"
+
+    today.click().run()
+    assert "STUFE 1 VON 3" in text_of(at)
+    back_home(at)
+    assert "Grüezi!" in text_of(at)  # zurück auf die Seite, von der man kam
+
+
+def test_menu_during_exercise_keeps_progress(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    open_exercise(at)
+    answer(at)
+    at.button(key="verdict_partial").click().run()
+
+    at.button(key="nav_home").click().run()
+    assert not at.exception
+    assert "Grüezi!" in text_of(at)  # Home statt Übung
+    assert not [t for t in at.text_area if t.key == "answer_input"]  # kein Antwortfeld mehr
+    assert "ANGEFANGEN · STUFE 2 VON 3" in text_of(at)  # Chip der Tagesaufgabe zeigt den Stand
+    assert at.button(key=f"today_{EXERCISE}").label == "Weitermachen →"
+    at.button(key=f"today_{EXERCISE}").click().run()
+    assert "STUFE 2 VON 3" in text_of(at)
+
+
+def test_daily_task_moves_on_after_exercise_is_done(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    open_exercise(at)
+    finish_exercise(at)
+
+    at.button(key="nav_home").click().run()
+    assert not [b for b in at.button if b.key == f"today_{EXERCISE}"]
+    # Pro Tag eine Übung: Home meldet "erledigt", die nächste lässt sich nur vorziehen.
+    assert "TAGESAUFGABE ERLEDIGT" in text_of(at)
+    assert at.button(key="today_strapi-auth-false").label == "Nächste Übung vorziehen →"
+
+
+def test_home_tracker_shows_progress(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    choose_level(at)
+
+    assert "Dein Tracker" in text_of(at)
+    assert "0/4" in text_of(at)
+    assert "✓" not in text_of(at)
+
+    at.button(key=f"today_{EXERCISE}").click().run()
+    finish_exercise(at)
+    at.button(key="nav_home").click().run()
+    assert "1/4" in text_of(at)
+    assert "morgen" in text_of(at)  # nächste Übung, weil heute schon eine erledigt ist
+
+
+def test_journey_shows_sample_data_and_locks_patterns(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    choose_level(at)
+    at.button(key="nav_journey").click().run()
+
+    assert not at.exception
+    assert "Deine Learning Journey" in text_of(at)
+    assert "BEISPIEL" in text_of(at)  # Serie und Verlauf sind als Beispieldaten markiert
+    assert "Wird mit Übung 01 freigeschaltet" in text_of(at)
+    assert PATTERN_1 not in text_of(at)  # das Prüfmuster verrät die Lücke
+
+
+def test_journey_unlocks_pattern_after_exercise(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    open_exercise(at)
+    finish_exercise(at)
+
+    at.button(key="nav_journey").click().run()
+    assert PATTERN_1 in text_of(at)
+    assert "Gespeichert" in text_of(at)
+    at.button(key=f"journey_{EXERCISE}").click().run()  # nochmals üben startet neu
+    assert "STUFE 1 VON 3" in text_of(at)
+
+
+def test_journey_filter_by_topic(monkeypatch: pytest.MonkeyPatch, log_dir: Path) -> None:
+    monkeypatch.setenv("MODE", "fixed")
+    at = AppTest.from_file(str(APP), default_timeout=30)
+    choose_level(at)
+    at.button(key="nav_journey").click().run()
+
+    at.radio(key="journey_topic").set_value("XSS").run()
+    assert "Wird mit Übung 03 freigeschaltet" in text_of(at)
+    assert "Wird mit Übung 04 freigeschaltet" in text_of(at)
+    assert "Wird mit Übung 01 freigeschaltet" not in text_of(at)
